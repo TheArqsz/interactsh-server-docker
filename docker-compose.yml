@@ -1,0 +1,34 @@
+services:
+  interactsh-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: interactsh-server
+    ports:
+      - "25:25"         # SMTP
+      - "53:53/tcp"     # DNS
+      - "53:53/udp"     # DNS
+      - "80:80"         # HTTP
+      - "443:443"       # HTTPS
+      - "389:389"       # LDAP
+      # - "445:445"       # SMB
+      # - "21:21"         # FTP
+      # - "587:587"       # SMTPS
+      # - "465:465"       # SMTP AutoTLS
+      # - "990:990"       # FTPS
+    env_file:
+      - .env
+
+    # run with metrics enabled.
+    # command: -metrics
+
+    cap_add:
+      - NET_ADMIN
+
+    volumes:
+      - ./interactsh-data:/data
+    #   - ./custom-certs:/certs
+    #   - ./interactsh-payloads:/payloads
+
+    restart: unless-stopped
+

@@ -1,0 +1,5 @@
+.env
+!example.env
+interactsh-data/
+nginx/certs/
+*.pem
