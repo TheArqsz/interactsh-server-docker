@@ -12,6 +12,7 @@ services:
       - "443:443"       # HTTPS
       - "389:389"       # LDAP
       # - "445:445"       # SMB
+      # - "139:139"       # NetBIOS (RESPONDER)
       # - "21:21"         # FTP
       # - "587:587"       # SMTPS
       # - "465:465"       # SMTP AutoTLS
@@ -27,8 +28,8 @@ services:
 
     volumes:
       - ./interactsh-data:/data
-    #   - ./custom-certs:/certs
+    #   - ./interactsh-uploads:/uploads   # UPLOAD_DIRECTORY=/uploads (UPLOAD=true)
+    #   - ./custom-certs:/certs           # CERT_PATH=/certs/... and PRIVKEY_PATH=/certs/...
     #   - ./interactsh-payloads:/payloads
 
     restart: unless-stopped
-
