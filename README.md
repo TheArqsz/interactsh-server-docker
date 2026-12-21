@@ -4,7 +4,7 @@ This project runs a self-hosted Interactsh server using Docker and Docker Compos
 
 ## Version
 
-The image builds Interactsh `v1.4.1` by default. To build another version, pass the tag as a build argument. Tags older than 1.4 do not work with the current Dockerfile, because `-smb` and `-responder` no longer depend on the Python/impacket packages it drops:
+The image builds Interactsh `v1.4.1` by default. To build another version, pass the tag as a build argument:
 
 ```bash
 docker compose build --build-arg INTERACTSH_VERSION=<tag>
@@ -132,7 +132,3 @@ Ports 25, 53, 80, 443, and 389 are published by default. Uncomment 445, 139, 21,
 ## Custom Certificates
 
 Set `CERT_PATH` and `PRIVKEY_PATH` to paths inside the container, and mount the host directory holding the files at `/certs`. Uncomment the `./custom-certs:/certs` line in `docker-compose.yml`, then place the files in `./custom-certs/`.
-
-## Notes
-
-An earlier version of this setup ran Nginx as a reverse proxy in front of the server. It was removed. It recorded HTTPS requests as plain HTTP, rewrote raw requests, capped request bodies at 1 MB, and showed the Nginx container IP for non-HTTP protocols.
