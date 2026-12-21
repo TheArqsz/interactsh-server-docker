@@ -4,10 +4,10 @@ This project runs a self-hosted Interactsh server using Docker and Docker Compos
 
 ## Version
 
-The image builds Interactsh `v1.4.1` by default. To build another version, pass the tag as a build argument:
+The image builds Interactsh `v1.4.1` by default. To build another version, pass the tag as a build argument. Tags older than 1.4 do not work with the current Dockerfile, because `-smb` and `-responder` no longer depend on the Python/impacket packages it drops:
 
 ```bash
-docker compose build --build-arg INTERACTSH_VERSION=v1.4.1
+docker compose build --build-arg INTERACTSH_VERSION=<tag>
 ```
 
 ## Prerequisites
@@ -115,7 +115,7 @@ Upload support lets an authenticated client host files on your server. It is mea
 
 - Set `UPLOAD=true`, `UPLOAD_DIRECTORY=/uploads`, and uncomment the `./interactsh-uploads:/uploads` volume in the compose file.
 - Uploaded files are served at `https://<id>.<domain>/f/<name>`.
-- With `FTP_ENABLED=true`, uploaded files are also available over FTP under `/.interactsh-user-uploads/<id>/<name>`.
+- With `FTP_ENABLED=true`, uploaded files are served over FTP under `/.interactsh-user-uploads/<id>/<name>` only if `FTP_DIR` is unset or points to the same directory as `UPLOAD_DIRECTORY`. Otherwise the server logs a warning and does not serve uploads over FTP.
 - Files are removed after `UPLOAD_TTL`. Size and count limits are set by the `UPLOAD_MAX_*` variables.
 
 ## Deployment
