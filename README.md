@@ -57,7 +57,7 @@ The following environment variables can be set in the `.env` file. Lines startin
 - `PRIVKEY_PATH` Path inside the container to the private key file (e.g., `/certs/privkey.pem`). Requires `CERT_PATH`.
 - `SKIP_ACME` Set to true to skip ACME certificate registration.
 
-Mount the directory holding the certificate files at `/certs` (the commented `custom-certs` line in the compose files).
+Mount the directory holding the certificate files at `/certs` (the commented `custom-certs` line in `docker-compose.yml`).
 
 ### Storage
 
