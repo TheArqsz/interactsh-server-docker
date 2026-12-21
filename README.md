@@ -153,4 +153,4 @@ This method uses Nginx to handle web traffic and SSL.
 docker compose -f docker-compose-nginx.yml up -d --build
 ```
 
-Only ports 80 and 443 go through Nginx. The DNS, SMTP, LDAP, SMB, and FTP ports are published on the Interactsh server container. The SMTPS, SMTP AutoTLS, FTPS, and NetBIOS (139) ports are commented out in this file and need to be uncommented to be reachable.
+Only ports 80 and 443 go through Nginx. The DNS, SMTP, LDAP, SMB, and FTP ports are published on the Interactsh server container. The `stream` block in `nginx/nginx.conf` is not used by the compose setup, because Nginx does not publish those ports. The SMTPS, SMTP AutoTLS, FTPS, and NetBIOS (139) ports are commented out in this file and need to be uncommented to be reachable.
