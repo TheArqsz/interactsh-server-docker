@@ -1,27 +1,29 @@
-FROM golang:1.25-alpine AS builder
+FROM golang:1.26-alpine AS builder
 
-RUN apk add --no-cache \
-    git build-base python3 py3-impacket
+ARG INTERACTSH_VERSION=v1.4.1
 
-RUN git clone https://github.com/projectdiscovery/interactsh.git /interactsh
+RUN apk add --no-cache git
 
-WORKDIR /interactsh/cmd/interactsh-client
-RUN go build .
-WORKDIR /interactsh/cmd/interactsh-server
-RUN go build .
+RUN git clone --depth 1 --branch "$INTERACTSH_VERSION" https://github.com/projectdiscovery/interactsh.git /interactsh
 
-FROM alpine:latest
+WORKDIR /interactsh
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/interactsh-server ./cmd/interactsh-server && \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/interactsh-client ./cmd/interactsh-client
 
-COPY --from=builder /interactsh/cmd/interactsh-server/interactsh-server /usr/local/bin/interactsh-server
-COPY --from=builder /interactsh/cmd/interactsh-client/interactsh-client /usr/local/bin/interactsh-client
+FROM alpine:3.22
+
+RUN apk add --no-cache ca-certificates && \
+    mkdir /data /uploads && \
+    chmod a+rw /data /uploads
+
+COPY --from=builder /out/interactsh-server /usr/local/bin/interactsh-server
+COPY --from=builder /out/interactsh-client /usr/local/bin/interactsh-client
 COPY entrypoint.sh /entrypoint.sh
 
-RUN chmod +x /entrypoint.sh && \
-    mkdir /data && \
-    chmod a+rw /data
+RUN chmod +x /entrypoint.sh
 
 VOLUME /data
 
-EXPOSE 80 443 53 25 389 445 21 587 465 990
+EXPOSE 80 443 53 25 389 445 139 21 587 465 990
 
 ENTRYPOINT ["/entrypoint.sh"]
