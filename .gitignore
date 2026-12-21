@@ -1,5 +1,6 @@
 .env
 !example.env
 interactsh-data/
-nginx/certs/
+interactsh-uploads/
+custom-certs/
 *.pem
