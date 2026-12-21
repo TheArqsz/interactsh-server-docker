@@ -83,7 +83,7 @@ Mount the directory holding the certificate files at `/certs` (the commented `cu
 - `CUSTOM_SERVER_HEADER` Sets a custom Server HTTP header to hide the server's signature.
 - `DISABLE_VERSION` Set to true to remove the Interactsh version from response headers.
 - `DYNAMIC_RESP` Set to true to enable dynamic HTTP response support.
-- `ORIGIN_IP_HEADER` The HTTP header containing the client's real IP, for use behind a reverse proxy (e.g., X-Forwarded-For).
+- `ORIGIN_IP_HEADER` The HTTP header containing the client's real IP, for use behind the nginx reverse proxy. Set it to `X-Real-IP`, which nginx sets from `$remote_addr`. Leave it unset when the server is exposed directly, because any client can set this header.
 - `HTTP_DIRECTORY` A directory with files to serve with the HTTP server.
 - `HTTP_INDEX` A custom index file for the HTTP server.
 - `DEFAULT_HTTP_RESPONSE` A file to serve for all HTTP requests. Takes priority over other HTTP options.
@@ -146,7 +146,8 @@ This method uses Nginx to handle web traffic and SSL.
     - Place your SSL certificate (`fullchain.pem`) and private key (`privkey.pem`) inside the `./nginx/certs` directory.
 2. Review Nginx Configuration
     - Check `./nginx/http_proxy.conf` and ensure the `server_name` matches your domain.
-3. Start the services:
+3. Set `ORIGIN_IP_HEADER=X-Real-IP` in `.env`.
+4. Start the services:
 
 ```bash
 docker compose -f docker-compose-nginx.yml up -d --build
