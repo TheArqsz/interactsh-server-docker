@@ -1,6 +1,6 @@
 # Interactsh Server Docker Setup
 
-This project runs a self-hosted Interactsh server using Docker and Docker Compose. It includes options for a basic deployment or an experimental deployment with an Nginx reverse proxy.
+This project runs a self-hosted Interactsh server using Docker and Docker Compose. It runs the server directly, with no reverse proxy.
 
 ## Version
 
@@ -83,7 +83,7 @@ Mount the directory holding the certificate files at `/certs` (the commented `cu
 - `CUSTOM_SERVER_HEADER` Sets a custom Server HTTP header to hide the server's signature.
 - `DISABLE_VERSION` Set to true to remove the Interactsh version from response headers.
 - `DYNAMIC_RESP` Set to true to enable dynamic HTTP response support.
-- `ORIGIN_IP_HEADER` The HTTP header containing the client's real IP, for use behind the nginx reverse proxy. Set it to `X-Real-IP`, which nginx sets from `$remote_addr`. Leave it unset when the server is exposed directly, because any client can set this header.
+- `ORIGIN_IP_HEADER` The HTTP header containing the client's real IP. Set it only if you run your own reverse proxy in front of the HTTP port, and that proxy overwrites the header. Never set it when the server is exposed directly, because any client can set it.
 - `HTTP_DIRECTORY` A directory with files to serve with the HTTP server.
 - `HTTP_INDEX` A custom index file for the HTTP server.
 - `DEFAULT_HTTP_RESPONSE` A file to serve for all HTTP requests. Takes priority over other HTTP options.
@@ -120,12 +120,6 @@ Upload support lets an authenticated client host files on your server. It is mea
 
 ## Deployment
 
-Choose one of the following deployment methods.
-
-### Option A - Basic Deployment (Without Nginx)
-
-This method exposes the Interactsh server directly.
-
 1. Use `docker-compose.yml`
 2. Start the server:
 
@@ -135,22 +129,10 @@ docker compose up -d --build
 
 Ports 25, 53, 80, 443, and 389 are published by default. Uncomment 445, 139, 21, 587, 465, and 990 in the compose file to publish SMB, NetBIOS (responder), FTP, SMTPS, SMTP AutoTLS, and FTPS.
 
-### Option B - Reverse Proxy Deployment (With Nginx)
+## Custom Certificates
 
-This method uses Nginx to handle web traffic and SSL.
+Set `CERT_PATH` and `PRIVKEY_PATH` to paths inside the container, and mount the host directory holding the files at `/certs`. Uncomment the `./custom-certs:/certs` line in `docker-compose.yml`, then place the files in `./custom-certs/`.
 
-> This option hasn't been thoroughly tested. Exposing the Interactsh server directly (Option A) is the better-tested path.
+## Notes
 
-1. Place SSL Certificates
-    - Create a directory: `mkdir -p ./nginx/certs`
-    - Place your SSL certificate (`fullchain.pem`) and private key (`privkey.pem`) inside the `./nginx/certs` directory.
-2. Review Nginx Configuration
-    - Check `./nginx/http_proxy.conf` and ensure the `server_name` matches your domain.
-3. Set `ORIGIN_IP_HEADER=X-Real-IP` in `.env`.
-4. Start the services:
-
-```bash
-docker compose -f docker-compose-nginx.yml up -d --build
-```
-
-Only ports 80 and 443 go through Nginx. The DNS, SMTP, LDAP, SMB, and FTP ports are published on the Interactsh server container. The `stream` block in `nginx/nginx.conf` is not used by the compose setup, because Nginx does not publish those ports. The SMTPS, SMTP AutoTLS, FTPS, and NetBIOS (139) ports are commented out in this file and need to be uncommented to be reachable.
+An earlier version of this setup ran Nginx as a reverse proxy in front of the server. It was removed. It recorded HTTPS requests as plain HTTP, rewrote raw requests, capped request bodies at 1 MB, and showed the Nginx container IP for non-HTTP protocols.

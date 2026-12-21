@@ -3,5 +3,4 @@
 interactsh-data/
 interactsh-uploads/
 custom-certs/
-nginx/certs/
 *.pem
